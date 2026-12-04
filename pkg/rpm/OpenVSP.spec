@@ -4,11 +4,12 @@
 %global py_tools       CHARM AvlPy pyPMARC
 
 Name:     OpenVSP
-Version:  3.56.0
+Version:  3.57.1
 Release:  %autorelease
 Summary:  A parametric aircraft geometry tool
 # OpenVSP is a superproject containing many elements and source projects.  The main license is NASA-1.3
-License:  NASA-1.3 AND BSL-1.0 AND Apache-2.0 AND MIT AND MPL-2.0 AND BSD-2-Clause AND BSD-3-Clause AND GPL-2.0-or-later AND GPL-3.0-or-later AND MIT-Khronos-old AND LGPL-2.1-only AND EPL-1.0
+License:  NASA-1.3 
+# AND BSL-1.0 AND Apache-2.0 AND MIT AND MPL-2.0 AND BSD-2-Clause AND BSD-3-Clause AND GPL-2.0-or-later AND GPL-3.0-or-later AND MIT-Khronos-old AND LGPL-2.1-only AND EPL-1.0
 URL:      https://www.openvsp.org
 Source:   https://github.com/OpenVSP/OpenVSP/archive/refs/tags/%{name}_%{version}.tar.gz
 Source1:  openvsp.desktop
@@ -47,12 +48,23 @@ Requires: hicolor-icon-theme
 # Pinocchio : not currently available
 # Triangle : modified for OpenVSP
 Provides: bundled(angelscript) = 2.38
-Provides: bundled(fltk) = 1.4.5
 Provides: bundled(Code-Eli) = 0.3.6^20261005gitc64fbef
 Provides: bundled(exprparse) = 0.1.0^20250414git332e580
 Provides: bundled(libiges) = 0.3^20261012git886bf8b
-Provides: bundled(Pinocchio) = 1.0.0^20260718git86efdc0
 Provides: bundled(Triangle) = 1.6^20261005git8df5a02
+# The following libraries are bundled in a non-removable manner:
+Provides: bundled(GeometricTools) = 6.8
+Provides: bundled(cartesian)
+Provides: bundled(dejavu) = 2.37
+Provides: bundled(libigl) = 2.6.4
+Provides: bundled(nanoflann) = 2.0.1
+Provides: bundled(pcg-cpp) 
+Provides: bundled(robust)
+Provides: bundled(sixseries) 
+Provides: bundled(stb)
+Provides: bundled(tritri)
+Provides: bundled(wavedragEL)
+
 
 #stepcode is only available on x86_64 architecture
 ExclusiveArch: x86_64
@@ -83,6 +95,7 @@ rm Clipper2*.zip
 rm OpenABF*.zip
 rm cpptest*.tar.gz
 rm delabella*.zip
+rm fltk*.zip
 
 
 %build
@@ -91,7 +104,7 @@ pushd Libraries
 %cmake \
     -DCMAKE_BUILD_TYPE=Release \
     -DVSP_USE_SYSTEM_LIBXML2=true \
-    -DVSP_USE_SYSTEM_FLTK=false \
+    -DVSP_USE_SYSTEM_FLTK=true \
     -DVSP_USE_SYSTEM_GLM=true \
     -DVSP_USE_SYSTEM_GLEW=true \
     -DVSP_USE_SYSTEM_CMINPACK=true \
@@ -141,20 +154,7 @@ pushd src
 %{_datadir}/openvsp/help/
 %{_datadir}/doc/VSP/
 %doc README.md
-# main license
 %license LICENSE
-#install bundled licenses, renaming TODO
-# Libraries/redhat-linux-build/CODEELI-prefix/src/CODEELI/LICENSE.txt LICENSE.code-eli
-# Libraries/redhat-linux-build/EXPRPARSE-prefix/src/EXPRPARSE/LICENSE LICENSE.exprparse
-# Libraries/redhat-linux-build/LIBIGES-prefix/src/LIBIGES/LICENSE LICENSE.libiges
-# Libraries/redhat-linux-build/TRIANGLE-prefix/src/TRIANGLE/LICENSE LICENSE.triangle
-#install secondary licenses TODO
-# src/external/pcg-cpp/LICENSE-APACHE.txt LICENSE.pcg-cpp
-# src/external/libigl/libigl/LICENSE.GPL LICENSE.libigl1
-# src/external/libigl/libigl/LICENSE.MPL2 LICENSE.libigl2
-# src/python_api/packages/LICENSE LICENSE.pyvsp
-# src/python_api/packages/CHARM/LICENSE LICENSE.charm
-# src/external/GeometricTools/GeometricTools/LICENSE LICENSE.geometrictools
 
 %files data
 %{_datadir}/openvsp/
