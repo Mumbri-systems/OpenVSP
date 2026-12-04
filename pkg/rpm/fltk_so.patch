@@ -1,0 +1,13 @@
+diff --git a/src/cmake/extLibraryFind.cmake b/src/cmake/extLibraryFind.cmake
+index 68c4630d6..9e0542923 100644
+--- a/src/cmake/extLibraryFind.cmake
++++ b/src/cmake/extLibraryFind.cmake
+@@ -62,7 +62,7 @@ IF( NOT VSP_NO_GRAPHICS )
+ 
+     SET( CMAKE_PREFIX_PATH ${FLTK_INSTALL_DIR} ${ORIG_CMAKE_PREFIX_PATH} )
+     SET( FLTK_DIR ${FLTK_INSTALL_DIR})
+-    FIND_PACKAGE(FLTK CONFIG REQUIRED)
++    FIND_PACKAGE(FLTK REQUIRED)
+ 
+ 
+     SET( CMAKE_PREFIX_PATH ${GL2PS_INSTALL_DIR} ${ORIG_CMAKE_PREFIX_PATH} )
