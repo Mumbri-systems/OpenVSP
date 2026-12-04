@@ -19,6 +19,7 @@ BuildRequires:  cmake >= 3.31, gcc, gcc-c++, rpm-build >= 4
 BuildRequires: eigen3-devel
 BuildRequires: fltk, fltk-fluid, fltk-devel
 BuildRequires: fltk-static
+BuildRequires: pango-devel
 BuildRequires: mesa-libGL-devel, mesa-libGLU-devel
 #BuildRequires: pyproject-rpm-macros
 #BuildRequires: python3-devel >= 3.13, conda >= 24
