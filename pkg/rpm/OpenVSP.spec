@@ -17,7 +17,8 @@ Patch1:   relative_install_paths.patch
 BuildRequires: libxml2-devel >= 2.12.10, gcc-c++ >= 14.2.1-2, openjpeg-devel >= 2.5.4-1, glm-devel >= 1.0.1, cminpack-devel >= 1.3.8, glew-devel >= 2.2.0, swig >= 4.3.0, doxygen >= 1.14.0-5, graphviz >= 12, texlive-scheme-basic
 BuildRequires:  cmake >= 3.31, gcc, gcc-c++, rpm-build >= 4
 BuildRequires: eigen3-devel
-BuildRequires: fltk-fluid, fltk-devel,
+BuildRequires: fltk-fluid, fltk-devel
+BuildRequires: fltk-static
 BuildRequires: mesa-libGL-devel, mesa-libGLU-devel
 #BuildRequires: pyproject-rpm-macros
 #BuildRequires: python3-devel >= 3.13, conda >= 24
