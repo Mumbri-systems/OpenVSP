@@ -1,0 +1,255 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index d888e75c7..42f35192e 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -2,6 +2,27 @@ CMAKE_MINIMUM_REQUIRED(VERSION 3.24)
+ 
+ PROJECT (VSP)
+ 
++option(VSP_INSTALL_TO_SYSTEM "Install directly to system directories" OFF)
++# Standard install paths (GNUInstallDirs provides CMAKE_INSTALL_DATADIR etc.)
++IF(VSP_INSTALL_TO_SYSTEM)
++    SET(DATA_SUBDIR "openvsp/")
++    IF(UNIX)
++        INCLUDE(GNUInstallDirs)
++    ELSE()
++        # Windows fallback - CPack handles this case
++        SET(CMAKE_INSTALL_DATADIR "share")
++        SET(CMAKE_INSTALL_BINDIR "bin")
++        SET(CMAKE_INSTALL_LIBDIR "lib")
++    ENDIF()
++ELSE()
++    SET(CMAKE_INSTALL_DATADIR ".")
++    SET(CMAKE_INSTALL_BINDIR ".")
++    SET(CMAKE_INSTALL_LIBDIR ".")
++    set(CMAKE_INSTALL_DOCDIR ".")
++    SET(DATA_SUBDIR "")
++ENDIF()
++
++
+ # Use this to see the command that CMake is using to build code
+ #SET(CMAKE_VERBOSE_MAKEFILE   ON  CACHE BOOL "" FORCE)
+ 
+@@ -453,28 +474,27 @@ IF( APPLE )
+ ENDIF( APPLE )
+ 
+ INCLUDE( CPack )
+-
+-INSTALL( DIRECTORY ../examples/airfoil/ DESTINATION airfoil )
+-INSTALL( DIRECTORY ../examples/CCE/ DESTINATION CCE )
+-INSTALL( DIRECTORY ../examples/CustomScripts/ DESTINATION CustomScripts )
+-INSTALL( DIRECTORY ../examples/matlab/ DESTINATION matlab )
+-INSTALL( DIRECTORY ../examples/scripts/ DESTINATION scripts )
+-INSTALL( DIRECTORY ../examples/textures/ DESTINATION textures )
+-INSTALL( DIRECTORY ../examples/vspaero_ex/ DESTINATION vspaero_ex )
+-INSTALL( FILES ../LICENSE DESTINATION . )
++INSTALL( DIRECTORY ../examples/airfoil/ DESTINATION ${CMAKE_INSTALL_DATADIR}/${DATA_SUBDIR}airfoil )
++INSTALL( DIRECTORY ../examples/CCE/ DESTINATION ${CMAKE_INSTALL_DATADIR}/${DATA_SUBDIR}CCE )
++INSTALL( DIRECTORY ../examples/CustomScripts/ DESTINATION ${CMAKE_INSTALL_DATADIR}/${DATA_SUBDIR}CustomScripts )
++INSTALL( DIRECTORY ../examples/matlab/ DESTINATION ${CMAKE_INSTALL_DATADIR}/${DATA_SUBDIR}matlab )
++INSTALL( DIRECTORY ../examples/scripts/ DESTINATION ${CMAKE_INSTALL_DATADIR}/${DATA_SUBDIR}scripts )
++INSTALL( DIRECTORY ../examples/textures/ DESTINATION ${CMAKE_INSTALL_DATADIR}/${DATA_SUBDIR}textures )
++INSTALL( DIRECTORY ../examples/vspaero_ex/ DESTINATION ${CMAKE_INSTALL_DATADIR}/${DATA_SUBDIR}vspaero_ex )
++INSTALL( FILES ../LICENSE DESTINATION ${CMAKE_INSTALL_DOCDIR} )
+ IF( VSP_ENABLE_OPENAXIS AND NOT VSP_NO_GRAPHICS )
+     # Notices for the device support linked into OpenVSP.
+-    INSTALL( FILES ${OPENAXIS_SOURCE_DIR}/LICENSE DESTINATION licenses/openaxis )
+-    INSTALL( FILES ${OPENAXIS_SOURCE_DIR}/LEGAL.md DESTINATION licenses/openaxis )
+-    INSTALL( FILES ${OPENAXIS_SOURCE_DIR}/cpp/third_party/ixwebsocket/LICENSE.txt DESTINATION licenses/ixwebsocket )
+-    INSTALL( FILES ${NLOHMANN_JSON_SOURCE_DIR}/LICENSE.MIT DESTINATION licenses/nlohmann_json )
++    INSTALL( FILES ${OPENAXIS_SOURCE_DIR}/LICENSE DESTINATION ${CMAKE_INSTALL_DOCDIR}/licenses/openaxis )
++    INSTALL( FILES ${OPENAXIS_SOURCE_DIR}/LEGAL.md DESTINATION ${CMAKE_INSTALL_DOCDIR}/licenses/openaxis )
++    INSTALL( FILES ${OPENAXIS_SOURCE_DIR}/cpp/third_party/ixwebsocket/LICENSE.txt DESTINATION ${CMAKE_INSTALL_DOCDIR}/licenses/ixwebsocket )
++    INSTALL( FILES ${NLOHMANN_JSON_SOURCE_DIR}/LICENSE.MIT DESTINATION ${CMAKE_INSTALL_DOCDIR}/licenses/nlohmann_json )
+     IF( NOT WIN32 )
+-        INSTALL( FILES ${LIBRESSL_SOURCE_DIR}/COPYING DESTINATION licenses/libressl )
++        INSTALL( FILES ${LIBRESSL_SOURCE_DIR}/COPYING DESTINATION ${CMAKE_INSTALL_DOCDIR}/licenses/libressl )
+     ENDIF()
+ ENDIF()
+-INSTALL( FILES ../README.md DESTINATION . )
+-INSTALL( FILES ../CHANGELOG.md DESTINATION . )
+-INSTALL( FILES ../vspIcon.png DESTINATION .)
++INSTALL( FILES ../README.md DESTINATION ${CMAKE_INSTALL_DOCDIR} )
++INSTALL( FILES ../CHANGELOG.md DESTINATION ${CMAKE_INSTALL_DOCDIR} )
++INSTALL( FILES ../vspIcon.png DESTINATION ${CMAKE_INSTALL_DOCDIR})
+ 
+ # Potentially redundant, but needed if src is used as project root.
+ INCLUDE( CTest )
+diff --git a/src/help/CMakeLists.txt b/src/help/CMakeLists.txt
+index 9450e9d34..627d17901 100644
+--- a/src/help/CMakeLists.txt
++++ b/src/help/CMakeLists.txt
+@@ -4,7 +4,7 @@ if ( is_multi_config )
+     SET( conf_suffix "$<CONFIG>/" )
+ endif()
+ 
+-INSTALL( DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/images/ DESTINATION help/images )
++INSTALL( DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/images/ DESTINATION ${CMAKE_INSTALL_DATADIR}/openvsp/help/images )
+ 
+ ADD_CUSTOM_TARGET ( copy_images ALL
+         COMMAND ${CMAKE_COMMAND} -E copy_directory
+@@ -15,14 +15,14 @@ ADD_CUSTOM_TARGET ( copy_images ALL
+         ${CMAKE_CURRENT_SOURCE_DIR}/images/
+         ${CMAKE_CURRENT_BINARY_DIR}/images/ )
+ 
+-INSTALL( FILES ${CMAKE_CURRENT_SOURCE_DIR}/github-pandoc.css DESTINATION help )
++INSTALL( FILES ${CMAKE_CURRENT_SOURCE_DIR}/github-pandoc.css DESTINATION ${CMAKE_INSTALL_DATADIR}/openvsp/help )
+ 
+ ADD_CUSTOM_TARGET ( copy_css ALL
+         COMMAND ${CMAKE_COMMAND} -E copy
+         ${CMAKE_CURRENT_SOURCE_DIR}/github-pandoc.css
+         ${VSP_BINARY_DIR}/vsp/help/${conf_suffix}github-pandoc.css )
+ 
+-INSTALL( FILES ${CMAKE_CURRENT_SOURCE_DIR}/vsp_help DESTINATION help )
++INSTALL( FILES ${CMAKE_CURRENT_SOURCE_DIR}/vsp_help DESTINATION ${CMAKE_INSTALL_DATADIR}/openvsp/help )
+ 
+ ADD_CUSTOM_TARGET ( copy_help_marker ALL
+         COMMAND ${CMAKE_COMMAND} -E copy
+@@ -30,7 +30,7 @@ ADD_CUSTOM_TARGET ( copy_help_marker ALL
+         ${VSP_BINARY_DIR}/vsp/help/${conf_suffix}vsp_help )
+ 
+ IF( SWIG_FOUND AND PYTHONLIBS_FOUND )
+-    INSTALL( DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/images/ DESTINATION python/openvsp/openvsp/help_vsp/images )
++    INSTALL( DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/images/ DESTINATION ${CMAKE_INSTALL_DATADIR}/openvsp/python/openvsp/openvsp/help_vsp/images )
+ 
+     ADD_CUSTOM_TARGET ( py_mk_help_dir ALL
+             COMMAND ${CMAKE_COMMAND} -E make_directory
+@@ -43,7 +43,7 @@ IF( SWIG_FOUND AND PYTHONLIBS_FOUND )
+ 
+     ADD_DEPENDENCIES ( py_copy_images py_mk_help_dir )
+ 
+-    INSTALL( FILES ${CMAKE_CURRENT_SOURCE_DIR}/github-pandoc.css DESTINATION python/openvsp/openvsp/help_vsp )
++    INSTALL( FILES ${CMAKE_CURRENT_SOURCE_DIR}/github-pandoc.css DESTINATION ${CMAKE_INSTALL_DATADIR}/openvsp/python/openvsp/openvsp/help_vsp )
+ 
+     ADD_CUSTOM_TARGET ( py_copy_css ALL
+             COMMAND ${CMAKE_COMMAND} -E copy
+@@ -52,7 +52,7 @@ IF( SWIG_FOUND AND PYTHONLIBS_FOUND )
+ 
+     ADD_DEPENDENCIES ( py_copy_css py_mk_help_dir )
+ 
+-    INSTALL( FILES ${CMAKE_CURRENT_SOURCE_DIR}/vsp_help DESTINATION python/openvsp/openvsp/help_vsp )
++    INSTALL( FILES ${CMAKE_CURRENT_SOURCE_DIR}/vsp_help DESTINATION ${CMAKE_INSTALL_DATADIR}/openvsp/python/openvsp/openvsp/help_vsp )
+ 
+     ADD_CUSTOM_TARGET ( py_copy_help_marker ALL
+             COMMAND ${CMAKE_COMMAND} -E copy
+@@ -97,7 +97,7 @@ FOREACH ( hpath ${HELP_FILES} )
+         LIST ( APPEND HELP_ZIP_PAGES ${CMAKE_CURRENT_BINARY_DIR}/${hbase}.html )
+         LIST ( APPEND HELP_ZIP_DEPS ${hbase} )
+ 
+-        INSTALL ( FILES ${CMAKE_CURRENT_BINARY_DIR}/${hbase}.html DESTINATION help )
++        INSTALL ( FILES ${CMAKE_CURRENT_BINARY_DIR}/${hbase}.html DESTINATION ${CMAKE_INSTALL_DATADIR}/openvsp/help )
+ 
+         ADD_CUSTOM_COMMAND ( TARGET ${hbase} POST_BUILD
+                 COMMAND ${CMAKE_COMMAND} -E copy
+@@ -110,7 +110,7 @@ FOREACH ( hpath ${HELP_FILES} )
+                 ${CMAKE_CURRENT_SOURCE_DIR}/html/${hbase}.html )
+ 
+         IF( SWIG_FOUND AND PYTHONLIBS_FOUND )
+-            INSTALL ( FILES ${CMAKE_CURRENT_BINARY_DIR}/${hbase}.html DESTINATION python/openvsp/openvsp/help_vsp )
++            INSTALL ( FILES ${CMAKE_CURRENT_BINARY_DIR}/${hbase}.html DESTINATION ${CMAKE_INSTALL_DATADIR}/openvsp/python/openvsp/openvsp/help_vsp )
+ 
+             ADD_CUSTOM_COMMAND ( TARGET ${hbase} POST_BUILD
+                     COMMAND ${CMAKE_COMMAND} -E copy
+@@ -121,7 +121,7 @@ FOREACH ( hpath ${HELP_FILES} )
+     ELSE()
+         # Don't fail build if some HTML help files are missing.
+         IF ( EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/html/${hbase}.html )
+-            INSTALL ( FILES ${CMAKE_CURRENT_SOURCE_DIR}/html/${hbase}.html DESTINATION help )
++            INSTALL ( FILES ${CMAKE_CURRENT_SOURCE_DIR}/html/${hbase}.html DESTINATION ${CMAKE_INSTALL_DATADIR}/openvsp/help )
+ 
+             LIST ( APPEND HELP_ZIP_PAGES ${CMAKE_CURRENT_SOURCE_DIR}/html/${hbase}.html )
+ 
+@@ -131,7 +131,7 @@ FOREACH ( hpath ${HELP_FILES} )
+                     ${VSP_BINARY_DIR}/vsp/help/${conf_suffix}${hbase}.html )
+ 
+             IF( SWIG_FOUND AND PYTHONLIBS_FOUND )
+-                INSTALL ( FILES ${CMAKE_CURRENT_SOURCE_DIR}/html/${hbase}.html DESTINATION python/openvsp/openvsp/help_vsp )
++                INSTALL ( FILES ${CMAKE_CURRENT_SOURCE_DIR}/html/${hbase}.html DESTINATION ${CMAKE_INSTALL_DATADIR}/openvsp/python/openvsp/openvsp/help_vsp )
+ 
+                 ADD_CUSTOM_TARGET ( py_copy_html_${hbase} ALL
+                         COMMAND ${CMAKE_COMMAND} -E copy
+diff --git a/src/vsp/CMakeLists.txt b/src/vsp/CMakeLists.txt
+index 5947fa110..b94c4ecc6 100644
+--- a/src/vsp/CMakeLists.txt
++++ b/src/vsp/CMakeLists.txt
+@@ -43,7 +43,7 @@ IF( NOT VSP_NO_GRAPHICS )
+         ${VSP_G_LIBRARIES_CORE_FIRST}
+     )
+ 
+-    INSTALL( TARGETS vsp RUNTIME DESTINATION . )
++    INSTALL( TARGETS vsp RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR} )
+ 
+     ADD_EXECUTABLE(apitest_g
+     apitest_main.cpp
+@@ -62,7 +62,7 @@ IF( NOT VSP_NO_GRAPHICS )
+         ${VSP_G_LIBRARIES_API_FIRST}
+     )
+ 
+-#    INSTALL( TARGETS apitest_g RUNTIME DESTINATION . )
++#    INSTALL( TARGETS apitest_g RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR} )
+ 
+ ENDIF()
+ 
+@@ -84,7 +84,7 @@ TARGET_LINK_LIBRARIES(apitest
+ )
+ 
+ IF( VSP_INSTALL_API_TEST )
+-    INSTALL( TARGETS apitest RUNTIME DESTINATION . )
++    INSTALL( TARGETS apitest RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR} )
+ ENDIF()
+ 
+ ADD_EXECUTABLE(vspscript
+@@ -100,4 +100,4 @@ TARGET_LINK_LIBRARIES(vspscript
+     ${VSP_LIBRARIES_CORE_FIRST}
+ )
+ 
+-INSTALL( TARGETS vspscript RUNTIME DESTINATION . )
++INSTALL( TARGETS vspscript RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR} )
+diff --git a/src/vsp_aero/Adb2Load/CMakeLists.txt b/src/vsp_aero/Adb2Load/CMakeLists.txt
+index 324406a8e..48dd66fc3 100644
+--- a/src/vsp_aero/Adb2Load/CMakeLists.txt
++++ b/src/vsp_aero/Adb2Load/CMakeLists.txt
+@@ -34,7 +34,7 @@ if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang" OR CMAKE_CXX_COMPILER_ID STREQUAL "App
+   TARGET_COMPILE_OPTIONS( vsploads PUBLIC -Wno-deprecated-declarations)
+ endif()
+ 
+-INSTALL( TARGETS vsploads RUNTIME DESTINATION . )
++INSTALL( TARGETS vsploads RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR} )
+ 
+ 
+ IF( SWIG_FOUND AND PYTHONLIBS_FOUND )
+diff --git a/src/vsp_aero/Solver/CMakeLists.txt b/src/vsp_aero/Solver/CMakeLists.txt
+index 337e90cef..f7416ac74 100755
+--- a/src/vsp_aero/Solver/CMakeLists.txt
++++ b/src/vsp_aero/Solver/CMakeLists.txt
+@@ -204,7 +204,7 @@ if ( is_multi_config )
+         SET( conf_suffix "$<CONFIG>/" )
+ endif()
+ 
+-INSTALL( TARGETS vspaero RUNTIME DESTINATION . )
++INSTALL( TARGETS vspaero RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+ 
+ add_custom_command(TARGET vspaero POST_BUILD
+         COMMAND ${CMAKE_COMMAND} -E copy
+@@ -212,7 +212,7 @@ add_custom_command(TARGET vspaero POST_BUILD
+         ${VSP_BINARY_DIR}/vsp/${conf_suffix}$<TARGET_FILE_NAME:vspaero> )
+ 
+ IF( NOT VSP_NO_VSPAERO_OPT )
+-  INSTALL( TARGETS vspaero_opt RUNTIME DESTINATION . )
++  INSTALL( TARGETS vspaero_opt RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+ 
+   add_custom_command(TARGET vspaero_opt POST_BUILD
+           COMMAND ${CMAKE_COMMAND} -E copy
+diff --git a/src/vsp_aero/Viewer/CMakeLists.txt b/src/vsp_aero/Viewer/CMakeLists.txt
+index 9bf535322..6b8d406f5 100644
+--- a/src/vsp_aero/Viewer/CMakeLists.txt
++++ b/src/vsp_aero/Viewer/CMakeLists.txt
+@@ -108,7 +108,7 @@ IF( NOT VSP_NO_GRAPHICS )
+     ${OPENGL_LIBRARIES}
+   )
+ 
+-  INSTALL( TARGETS vspviewer RUNTIME DESTINATION . )
++  INSTALL( TARGETS vspviewer RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR} )
+ 
+   IF( SWIG_FOUND AND PYTHONLIBS_FOUND )
+     INSTALL( TARGETS vspviewer RUNTIME DESTINATION python/openvsp/openvsp )
