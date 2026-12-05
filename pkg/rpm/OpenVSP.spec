@@ -101,7 +101,6 @@ rm Clipper2*.zip
 rm OpenABF*.zip
 rm cpptest*.tar.gz
 rm delabella*.zip
-rm fltk*.zip
 
 
 %build
@@ -110,7 +109,7 @@ pushd Libraries
 %cmake \
     -DCMAKE_BUILD_TYPE=Release \
     -DVSP_USE_SYSTEM_LIBXML2=true \
-    -DVSP_USE_SYSTEM_FLTK=true \
+    -DVSP_USE_SYSTEM_FLTK=false \
     -DVSP_USE_SYSTEM_GLM=true \
     -DVSP_USE_SYSTEM_GLEW=true \
     -DVSP_USE_SYSTEM_CMINPACK=true \
