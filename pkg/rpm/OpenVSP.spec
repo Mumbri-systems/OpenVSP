@@ -2,7 +2,7 @@
 %global min_version 3.56.0
 %global py_static_pkgs degen_geom utilities openvsp_config vsp_airfoils
 %global py_tools       CHARM AvlPy pyPMARC
-%global optflags %{optflags} -O0
+%global optflags %{optflags} -O1 -fno-strict-aliasing
 
 Name:     OpenVSP
 Version:  3.57.1
