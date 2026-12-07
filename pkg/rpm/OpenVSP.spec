@@ -99,7 +99,6 @@ rm eigen-5*.zip
 rm stepcode*.zip
 rm Clipper2*.zip
 rm OpenABF*.zip
-rm cpptest*.tar.gz
 rm delabella*.zip
 
 
@@ -117,7 +116,7 @@ pushd Libraries
     -DVSP_USE_SYSTEM_STEPCODE=true \
     -DVSP_USE_SYSTEM_ANGELSCRIPT=false \
     -DVSP_USE_SYSTEM_CLIPPER2=true \
-    -DVSP_USE_SYSTEM_CPPTEST=true \
+    -DVSP_USE_SYSTEM_CPPTEST=false \
     -DVSP_USE_SYSTEM_DELABELLA=true \
     -DVSP_USE_SYSTEM_OPENABF=true
 %cmake_build
