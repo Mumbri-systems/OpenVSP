@@ -2,6 +2,7 @@
 %global min_version 3.56.0
 %global py_static_pkgs degen_geom utilities openvsp_config vsp_airfoils
 %global py_tools       CHARM AvlPy pyPMARC
+%global optflags %{optflags} -O0
 
 Name:     OpenVSP
 Version:  3.57.1
@@ -108,7 +109,7 @@ pushd Libraries
 %cmake \
     -DCMAKE_BUILD_TYPE=Release \
     -DVSP_USE_SYSTEM_LIBXML2=true \
-    -DVSP_USE_SYSTEM_FLTK=false \
+    -DVSP_USE_SYSTEM_FLTK=true \
     -DVSP_USE_SYSTEM_GLM=true \
     -DVSP_USE_SYSTEM_GLEW=true \
     -DVSP_USE_SYSTEM_CMINPACK=true \
@@ -116,7 +117,7 @@ pushd Libraries
     -DVSP_USE_SYSTEM_STEPCODE=true \
     -DVSP_USE_SYSTEM_ANGELSCRIPT=false \
     -DVSP_USE_SYSTEM_CLIPPER2=true \
-    -DVSP_USE_SYSTEM_CPPTEST=false \
+    -DVSP_USE_SYSTEM_CPPTEST=true \
     -DVSP_USE_SYSTEM_DELABELLA=true \
     -DVSP_USE_SYSTEM_OPENABF=true
 %cmake_build
