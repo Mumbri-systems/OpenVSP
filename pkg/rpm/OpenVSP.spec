@@ -97,7 +97,6 @@ rm glm-0.9*.zip
 rm glew-2*.tgz
 rm cminpack-1*.zip
 rm eigen-5*.zip
-rm stepcode*.zip
 rm Clipper2*.zip
 rm OpenABF*.zip
 rm delabella*.zip
@@ -114,7 +113,7 @@ pushd Libraries
     -DVSP_USE_SYSTEM_GLEW=true \
     -DVSP_USE_SYSTEM_CMINPACK=true \
     -DVSP_USE_SYSTEM_EIGEN=true \
-    -DVSP_USE_SYSTEM_STEPCODE=true \
+    -DVSP_USE_SYSTEM_STEPCODE=false \
     -DVSP_USE_SYSTEM_ANGELSCRIPT=false \
     -DVSP_USE_SYSTEM_CLIPPER2=true \
     -DVSP_USE_SYSTEM_CPPTEST=true \
