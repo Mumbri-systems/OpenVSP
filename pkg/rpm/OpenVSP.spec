@@ -5,7 +5,7 @@
 %global optflags %{optflags} -O1 -fno-strict-aliasing
 
 Name:     OpenVSP
-Version:  3.57.0
+Version:  3.57.1
 Release:  %autorelease
 Summary:  A parametric aircraft geometry tool
 # OpenVSP is a superproject containing many elements and source projects.  The main license is NASA-1.3
